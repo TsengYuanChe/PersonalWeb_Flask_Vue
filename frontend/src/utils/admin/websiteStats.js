@@ -1,6 +1,7 @@
 export const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 export const reportingTimezone = 'Asia/Taipei'
 export const firstReportingYear = 2000
+export const displayedPagePaths = ['/', '/about', '/journey', '/project']
 
 function counts(value, length) {
   if (!Array.isArray(value) || (length && value.length !== length) || !value.every((n) => Number.isInteger(n) && n >= 0)) throw new Error('Unexpected website statistics response.')
@@ -17,6 +18,18 @@ export function normalizeWebsiteStats(raw, expectedPeriod) {
     return [path, { yearly: page.yearly, monthly: counts(page.monthly, 12), daily }]
   }))
   return { year: raw.year, month: raw.month, pages }
+}
+
+export function selectDisplayedWebsiteStats(stats) {
+  const trackedPages = displayedPagePaths.filter((path) => Object.hasOwn(stats.pages, path))
+  const pages = Object.fromEntries(trackedPages.map((path) => [path, stats.pages[path]]))
+  const sum = (values) => values.reduce((total, value) => total + value, 0)
+  const total = {
+    yearly: sum(trackedPages.map((path) => pages[path].yearly)),
+    monthly: Array.from({ length: 12 }, (_, index) => sum(trackedPages.map((path) => pages[path].monthly[index]))),
+    daily: Array.from({ length: stats.pages.total.daily.length }, (_, index) => sum(trackedPages.map((path) => pages[path].daily[index]))),
+  }
+  return { ...stats, pages: { total, ...pages } }
 }
 
 export function todayInReportingTimezone(now = new Date()) {

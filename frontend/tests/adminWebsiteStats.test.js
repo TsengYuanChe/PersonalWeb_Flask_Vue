@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isValidReportingPeriod, normalizeWebsiteStats, observedCounts, recentReportingMonths, todayInReportingTimezone } from '../src/utils/admin/websiteStats.js'
+import { isValidReportingPeriod, normalizeWebsiteStats, observedCounts, pagePerformance, recentReportingMonths, selectDisplayedWebsiteStats, todayInReportingTimezone } from '../src/utils/admin/websiteStats.js'
 import { createWebsiteStatsCache, statisticsCachePolicy } from '../src/utils/admin/websiteStatsCache.js'
 
 function response(year, month, views = 0) {
@@ -29,6 +29,25 @@ test('response validation checks requested period and leap-year daily length', (
   const zero = normalizeWebsiteStats(response(2027, 1))
   assert.equal(observedCounts(zero, { year: 2027, month: 1, day: 2 }, 'daily').length, 2)
   assert.equal(observedCounts(zero, { year: 2027, month: 1, day: 2 }, 'monthly')[1], null)
+})
+
+test('dashboard totals and page performance include only the four displayed routes', () => {
+  const raw = response(2026, 12)
+  const page = (views) => ({ yearly: views, monthly: Array(12).fill(views), daily: Array(31).fill(views) })
+  raw.pages['/'] = page(2)
+  raw.pages['/about'] = page(3)
+  raw.pages['/contact'] = page(50)
+  raw.pages.total = page(55)
+  const validated = normalizeWebsiteStats(raw)
+  const displayed = selectDisplayedWebsiteStats(validated)
+  assert.deepEqual(Object.keys(displayed.pages), ['total', '/', '/about'])
+  assert.equal(displayed.pages.total.yearly, 5)
+  assert.equal(displayed.pages.total.monthly[11], 5)
+  assert.equal(displayed.pages.total.daily[0], 5)
+  assert.equal(pagePerformance(displayed, 'yearly')[0].percent, 60)
+  assert.equal(validated.pages['/contact'].yearly, 50)
+  const empty = selectDisplayedWebsiteStats(normalizeWebsiteStats({ ...raw, pages: { total: page(50), '/contact': page(50) } }))
+  assert.deepEqual(Object.keys(empty.pages), ['total'])
 })
 
 test('cache deduplicates, expires by reporting year, and refresh bypasses entries', async () => {
