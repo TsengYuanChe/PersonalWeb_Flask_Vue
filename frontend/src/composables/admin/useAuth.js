@@ -2,6 +2,16 @@ import { computed, ref } from 'vue'
 
 const storageKey = 'admin_access_token'
 const token = ref(sessionStorage.getItem(storageKey))
+const sessionResetListeners = new Set()
+
+export function onAuthSessionReset(listener) {
+  sessionResetListeners.add(listener)
+  return () => sessionResetListeners.delete(listener)
+}
+
+function resetSessionData() {
+  sessionResetListeners.forEach((listener) => listener())
+}
 
 function expired(value) {
   const payload = value?.split('.')[1]
@@ -15,6 +25,7 @@ function expired(value) {
 }
 
 function clearAuth() {
+  resetSessionData()
   token.value = null
   sessionStorage.removeItem(storageKey)
 }
@@ -25,6 +36,7 @@ function getToken() {
 }
 
 function setToken(value) {
+  if (token.value !== value) resetSessionData()
   token.value = value
   sessionStorage.setItem(storageKey, value)
 }

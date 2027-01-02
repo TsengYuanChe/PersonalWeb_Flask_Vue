@@ -159,7 +159,7 @@ Portfolio JSON 由 validation script 檢查；除明確標記的 template 外，
 ## Frontend Structure
 
 Admin files: `src/views/admin/AdminLoginView.vue` owns login form state and `AdminOverviewView.vue` owns dashboard orchestration; `src/layouts/AdminLayout.vue` composes Admin Header, Sidebar, and child route outlet; `src/composables/admin/useAuth.js` owns shared token state and session persistence; `src/api/adminApi.js` owns external authentication and statistics transport; `src/assets/css/admin.css` owns Admin styling. `src/router/index.js` defines guarded routes, while `App.vue` selects the separate Admin render outlet.
-Admin Phase 2 extends `AdminOverviewView.vue` with statistics loading, refresh, and dashboard composition. `src/components/admin/TrafficChart.vue` renders monthly/daily SVG charts; `PagePerformance.vue` renders dynamic path rows and the local period toggle. `src/utils/admin/websiteStats.js` validates responses and owns pure date, masking, sorting, and percentage calculations. `adminApi.js` also exposes the authenticated statistics request.
+`AdminOverviewView.vue` also owns the applied period and response ownership checks. `src/components/admin/ReportingPeriod.vue` renders recent-month tags and draft custom selectors; `TrafficChart.vue` renders monthly/daily SVG charts; `PagePerformance.vue` renders dynamic path rows and the local period toggle. `src/utils/admin/websiteStats.js` validates responses and owns pure date, masking, sorting, and percentage calculations. `websiteStatsCache.js` owns the bounded feature cache, TTL, and in-flight deduplication. `adminApi.js` exposes the authenticated statistics request with year/month parameters. `useAuth.js` notifies the feature cache when the session resets. `tests/adminWebsiteStats.test.js` checks date and cache behavior.
 
 ```text
 frontend/
@@ -181,7 +181,7 @@ frontend/
 │   │   ├── JourneyView.vue
 │   │   └── ProjectView.vue
 │   ├── components/
-│   │   ├── admin/{TrafficChart,PagePerformance}.vue
+│   │   ├── admin/{TrafficChart,PagePerformance,ReportingPeriod}.vue
 │   │   ├── certifications/{CertificationItem,CertificationsSection}.vue
 │   │   ├── about/
 │   │   │   └── AboutSection.vue
@@ -214,7 +214,7 @@ frontend/
 │   │   ├── siteLinks.js
 │   │   └── pageMeta.js
 │   ├── utils/
-│   │   ├── admin/websiteStats.js
+│   │   ├── admin/{websiteStats,websiteStatsCache}.js
 │   │   ├── journey/
 │   │   │   ├── journeyLogos.js
 │   │   │   └── timelineMath.js
@@ -246,6 +246,7 @@ frontend/
 │   ├── files/Adam_Tseng_Resume.pdf
 │   └── favicon files
 ├── index.html
+├── tests/adminWebsiteStats.test.js
 ├── package.json
 ├── package-lock.json
 ├── vite.config.js

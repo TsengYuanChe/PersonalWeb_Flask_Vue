@@ -6,7 +6,7 @@ The frontend is a Vue single-page application organized around route-driven View
 
 The frontend intentionally uses two content strategies. Home preview content is bundled as small local JSON so the first screen does not wait for the backend. Detail pages consume complete backend-owned content through the frontend Content API facade. These flows serve different presentation and loading requirements and are not competing sources for complete detail content.
 
-Public page state remains local to the shell or owning View. Admin authentication state is shared by a focused composable across login, guards, and logout. There is no global store or coordinated client cache. Rendering is component-based, with shared components introduced only where current reuse establishes a stable responsibility.
+Public page state remains local to the shell or owning View. Admin authentication state is shared by a focused composable across login, guards, and logout. There is no global store or application-wide client cache; Admin analytics uses a feature-scoped in-memory cache described in `ADMIN.md`. Rendering is component-based, with shared components introduced only where current reuse establishes a stable responsibility.
 
 This document defines shared frontend system design, architectural responsibilities, ownership boundaries, and long-term maintenance principles. Refer to `ADMIN.md` for Admin-specific architecture, authentication, UI conventions, and maintenance guidance; `overview.md` for whole-project context; `structure.md` for file ownership; and `FRONTEND_REVIEW.md` for historical review.
 

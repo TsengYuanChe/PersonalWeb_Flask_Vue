@@ -45,6 +45,7 @@ export function adminRequest(path, options) {
   return send(path, options, true)
 }
 
-export function getWebsiteVisitStats() {
-  return adminRequest('/website-visits/stats?site_key=adamtseng')
+export function getWebsiteVisitStats(year, month) {
+  const query = new URLSearchParams({ site_key: 'adamtseng', year: String(year), month: String(month) })
+  return adminRequest(`/website-visits/stats?${query}`)
 }
